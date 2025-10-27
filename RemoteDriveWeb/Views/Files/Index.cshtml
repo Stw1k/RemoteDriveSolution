@@ -1,0 +1,100 @@
+﻿@model IEnumerable<RemoteDriveWeb.Models.FileMetadata>
+
+@{
+    ViewData["Title"] = "Мої файли";
+}
+
+<h2>Віртуальний диск користувача: @ViewBag.Username</h2>
+
+<div class="mb-3">
+    <!-- Завантаження одного файлу -->
+    <form asp-action="UploadFile" asp-controller="Files" method="post" enctype="multipart/form-data" style="display:inline;">
+        <input type="file" name="file" class="form-control" style="max-width:300px; display:inline-block;" />
+        <button type="submit" class="btn btn-success">Завантажити</button>
+    </form>
+
+    <!-- 🔹 Завантаження всіх файлів як ZIP -->
+    <a asp-action="DownloadAll" asp-controller="Files" class="btn btn-warning ms-2">
+        Синхронізувати (завантажити всі)
+    </a>
+
+    <!-- Фільтр і сортування -->
+    <form asp-action="Index" asp-controller="Files" method="get" class="mt-3">
+        <label>Фільтр:</label>
+        <select name="filter" onchange="this.form.submit()" class="form-select" style="max-width:150px; display:inline-block;">
+            <option value="all" selected="@((ViewBag.Filter == "all"))">Всі</option>
+            <option value="js" selected="@((ViewBag.Filter == "js"))">.js</option>
+            <option value="png" selected="@((ViewBag.Filter == "png"))">.png</option>
+            <option value="kt" selected="@((ViewBag.Filter == "kt"))">.kt</option>
+            <option value="jpg" selected="@((ViewBag.Filter == "jpg"))">.jpg</option>
+        </select>
+
+        <label class="ms-3">Сортування:</label>
+        <select name="sort" onchange="this.form.submit()" class="form-select" style="max-width:220px; display:inline-block;">
+            <option value="name_asc" selected="@((ViewBag.Sort == "name_asc"))">За ім’ям (A–Z)</option>
+            <option value="ext_asc" selected="@((ViewBag.Sort == "ext_asc"))">Тип ↑</option>
+            <option value="ext_desc" selected="@((ViewBag.Sort == "ext_desc"))">Тип ↓</option>
+            <option value="js_png_first" selected="@((ViewBag.Sort == "js_png_first"))">.js та .png угорі</option>
+        </select>
+    </form>
+
+    <a asp-action="Logout" asp-controller="Files" class="btn btn-outline-danger mt-2">Вийти</a>
+</div>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<table class="table table-striped mt-3">
+    <thead>
+        <tr>
+            <th>Назва</th>
+            <th>Тип</th>
+            <th>Розмір (байт)</th>
+            <th>Дата створення</th>
+            <th>Завантажив</th>
+            <th>Операції</th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var file in Model)
+    {
+        <tr>
+            <td>@file.Name</td>
+            <td>@file.Extension</td>
+            <td>@file.Size</td>
+            <td>@file.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+            <td>@file.UploadedBy</td>
+            <td>
+                @if (file.Extension == ".kt" || file.Extension == ".jpg")
+                {
+                    <form asp-action="PreviewFile" asp-controller="Files" method="get" style="display:inline;">
+                        <input type="hidden" name="path" value="@file.RemotePath" />
+                        <button type="submit" class="btn btn-secondary btn-sm" title="Перегляд">👁️</button>
+                    </form>
+                }
+
+                <form asp-action="DownloadFile" asp-controller="Files" method="get" style="display:inline;">
+                    <input type="hidden" name="path" value="@file.RemotePath" />
+                    <button type="submit" class="btn btn-primary btn-sm" title="Завантажити">⬇️</button>
+                </form>
+
+                <form asp-action="DeleteFile" asp-controller="Files" method="post" style="display:inline;">
+                    <input type="hidden" name="path" value="@file.RemotePath" />
+                    <button type="submit" class="btn btn-danger btn-sm" title="Видалити">🗑️</button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+
+@if (!Model.Any())
+{
+    <p>Файли відсутні.</p>
+}

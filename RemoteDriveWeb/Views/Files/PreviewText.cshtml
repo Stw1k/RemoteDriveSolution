@@ -1,0 +1,10 @@
+﻿@{
+    ViewData["Title"] = "Попередній перегляд файлу";
+}
+
+<h3>@ViewBag.FileName</h3>
+<pre style="background:#f8f9fa; padding:1rem; border:1px solid #ccc; max-height:70vh; overflow:auto;">
+    @ViewBag.Content
+</pre>
+
+<a asp-action="Index" asp-controller="Files" class="btn btn-primary mt-3">⬅️ Повернутись</a>
